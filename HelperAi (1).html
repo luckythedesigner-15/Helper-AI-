@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Helper AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black:   #111111;
+    --white:   #ffffff;
+    --gray-50: #fafafa;
+    --gray-100:#f5f5f5;
+    --gray-200:#ebebeb;
+    --gray-300:#ddd;
+    --gray-400:#bbb;
+    --gray-500:#888;
+    --gray-600:#666;
+    --gray-700:#444;
+    --gray-800:#333;
+    --font-display: 'Instrument Serif', serif;
+    --font-body:    'DM Sans', sans-serif;
+    --radius-sm:  8px;
+    --radius-md:  12px;
+    --radius-lg:  16px;
+    --radius-xl:  20px;
+    --radius-full: 9999px;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: var(--font-body);
+    background: var(--white);
+    color: var(--black);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 99px; }
+
+  /* ── Animations ── */
+  @keyframes fadeUp   { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
+  @keyframes slideL   { from { opacity:0; transform:translateX(-24px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes scaleIn  { from { opacity:0; transform:scale(.93); } to { opacity:1; transform:scale(1); } }
+  @keyframes spin     { to { transform:rotate(360deg); } }
+  @keyframes dot      { 0%,80%,100%{transform:scale(.55);opacity:.35;} 40%{transform:scale(1);opacity:1;} }
+  @keyframes shimmer  { 0%{background-position:-200% 0;} 100%{background-position:200% 0;} }
+
+  .anim-up    { animation: fadeUp  .45s ease both; }
+  .anim-fade  { animation: fadeIn  .35s ease both; }
+  .anim-slide { animation: slideL  .3s  ease both; }
+  .anim-scale { animation: scaleIn .3s  ease both; }
+
+  /* ── Pages ── */
+  .page { display: none; height: 100vh; overflow: hidden; }
+  .page.active { display: flex; flex-direction: column; }
+
+  /* ══════════════════════════════════════════
+     LANDING PAGE
+  ══════════════════════════════════════════ */
+  #page-landing {
+    overflow-y: auto;
+    flex-direction: column;
+    background: var(--white);
+  }
+
+  .land-nav {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 24px;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .land-logo { display:flex; align-items:center; gap:9px; }
+  .logo-mark {
+    width:30px; height:30px; background:var(--black); border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:14px; flex-shrink:0;
+  }
+  .logo-text { font-family:var(--font-display); font-size:18px; color:var(--black); }
+  .btn-primary {
+    padding:9px 22px; background:var(--black); color:#fff;
+    border:none; border-radius:var(--radius-sm); cursor:pointer;
+    font:600 13.5px var(--font-body); transition:background .2s,transform .15s;
+  }
+  .btn-primary:hover { background:#333; }
+  .btn-outline {
+    padding:12px 28px; background:transparent; color:var(--gray-800);
+    border:1.5px solid var(--gray-300); border-radius:var(--radius-md); cursor:pointer;
+    font:500 14.5px var(--font-body); transition:all .2s;
+  }
+  .btn-outline:hover { border-color:#aaa; background:var(--gray-50); }
+
+  .land-hero {
+    min-height: calc(100vh - 57px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 60px 24px 40px;
+    text-align: center;
+    background: radial-gradient(ellipse 90% 55% at 50% 0%, #f2f2f2 0%, #fff 65%);
+  }
+  .hero-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--gray-100); border:1px solid var(--gray-200);
+    border-radius:var(--radius-full); padding:5px 14px;
+    font-size:12px; color:var(--gray-600); margin-bottom:28px;
+    animation: fadeUp .5s ease both;
+  }
+  .badge-pill {
+    background:var(--black); color:#fff; border-radius:10px;
+    padding:1px 8px; font-size:10.5px; font-weight:600;
+  }
+  .hero-title {
+    font-family:var(--font-display);
+    font-size:clamp(46px,10vw,90px); font-weight:400;
+    color:var(--black); line-height:1.04;
+    letter-spacing:-.02em; margin-bottom:22px;
+    animation: fadeUp .5s .08s ease both;
+  }
+  .hero-title em { font-style:italic; color:var(--gray-500); }
+  .hero-sub {
+    font-size:clamp(15px,2.5vw,19px); color:var(--gray-500);
+    max-width:500px; line-height:1.7; margin-bottom:36px;
+    animation: fadeUp .5s .16s ease both;
+  }
+  .hero-btns {
+    display:flex; gap:12px; flex-wrap:wrap; justify-content:center;
+    animation: fadeUp .5s .24s ease both;
+  }
+  .hero-btns .btn-black {
+    padding:13px 32px; background:var(--black); color:#fff;
+    border:none; border-radius:var(--radius-md); cursor:pointer;
+    font:600 15px var(--font-body); transition:all .2s;
+    box-shadow:0 4px 20px rgba(0,0,0,.18);
+  }
+  .hero-btns .btn-black:hover { background:#333; transform:translateY(-2px); box-shadow:0 8px 28px rgba(0,0,0,.22); }
+
+  .hero-preview {
+    margin-top:52px; width:100%; max-width:660px;
+    background:#fff; border-radius:var(--radius-xl);
+    border:1px solid var(--gray-200); overflow:hidden;
+    box-shadow:0 28px 80px rgba(0,0,0,.1);
+    animation: fadeUp .5s .32s ease both;
+  }
+  .preview-bar {
+    display:flex; align-items:center; gap:6px;
+    padding:11px 16px; background:var(--gray-50);
+    border-bottom:1px solid var(--gray-200);
+  }
+  .preview-dot { width:10px; height:10px; border-radius:50%; }
+  .preview-label { margin-left:8px; font-size:12px; color:var(--gray-400); }
+  .preview-body { padding:18px 22px; }
+  .preview-msg {
+    display:flex; margin-bottom:12px;
+  }
+  .preview-msg.right { justify-content:flex-end; }
+  .preview-bubble {
+    max-width:78%; padding:10px 14px;
+    font-size:13.5px; line-height:1.6;
+    border-radius:0 14px 14px 14px;
+    background:var(--gray-100); color:var(--black);
+  }
+  .preview-msg.right .preview-bubble {
+    border-radius:14px 0 14px 14px;
+    background:var(--black); color:#fff;
+  }
+
+  .land-features {
+    padding:70px 24px;
+    background:var(--gray-50);
+  }
+  .section-head { text-align:center; margin-bottom:44px; }
+  .section-title {
+    font-family:var(--font-display);
+    font-size:clamp(26px,5vw,42px); font-weight:400;
+    letter-spacing:-.02em; color:var(--black); margin-bottom:10px;
+  }
+  .section-sub { font-size:15px; color:var(--gray-500); }
+  .feat-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:18px; max-width:900px; margin:0 auto;
+  }
+  .feat-card {
+    background:#fff; border-radius:var(--radius-lg); padding:26px 22px;
+    border:1px solid var(--gray-200); box-shadow:0 2px 12px rgba(0,0,0,.04);
+    transition:transform .25s,box-shadow .25s;
+  }
+  .feat-card:hover { transform:translateY(-4px); box-shadow:0 16px 40px rgba(0,0,0,.1); }
+  .feat-icon { font-size:26px; margin-bottom:12px; }
+  .feat-title { font-size:15px; font-weight:700; color:var(--black); margin-bottom:7px; }
+  .feat-desc  { font-size:13px; color:var(--gray-500); line-height:1.65; }
+
+  .land-tools { padding:52px 24px; text-align:center; }
+  .tools-label { font-size:11px; font-weight:600; color:var(--gray-400); text-transform:uppercase; letter-spacing:.12em; margin-bottom:22px; }
+  .tools-chips { display:flex; flex-wrap:wrap; gap:9px; justify-content:center; max-width:700px; margin:0 auto; }
+  .chip {
+    padding:7px 14px; background:var(--gray-100);
+    border:1px solid var(--gray-200); border-radius:var(--radius-full);
+    font-size:12.5px; color:var(--gray-700);
+    display:flex; align-items:center; gap:6px;
+  }
+
+  .land-cta { padding:72px 24px; background:var(--black); text-align:center; }
+  .cta-title { font-family:var(--font-display); font-size:clamp(26px,5vw,46px); color:#fff; margin-bottom:14px; letter-spacing:-.02em; }
+  .cta-sub { font-size:15px; color:var(--gray-500); margin-bottom:34px; }
+  .btn-white {
+    padding:13px 34px; background:#fff; color:var(--black);
+    border:none; border-radius:var(--radius-md); cursor:pointer;
+    font:700 14.5px var(--font-body); transition:all .2s;
+  }
+  .btn-white:hover { background:var(--gray-100); transform:translateY(-2px); }
+
+  .land-footer {
+    padding:22px 32px; background:#0a0a0a;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:10px;
+  }
+  .footer-logo { display:flex; align-items:center; gap:8px; }
+  .footer-logo-mark { width:22px; height:22px; background:#2a2a2a; border-radius:5px; display:flex; align-items:center; justify-content:center; color:#888; font-size:10px; }
+  .footer-logo-text { font-family:var(--font-display); font-size:15px; color:#888; }
+  .footer-by { font-size:12px; color:#555; }
+  .footer-by span { color:#999; font-weight:600; }
+  .footer-copy { font-size:11.5px; color:#444; }
+
+  /* ══════════════════════════════════════════
+     CHAT APP
+  ══════════════════════════════════════════ */
+  #page-chat {
+    flex-direction: row;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── Sidebar ── */
+  #sidebar {
+    width: 256px; height: 100%;
+    background: var(--gray-50); border-right: 1px solid var(--gray-200);
+    display: flex; flex-direction: column; flex-shrink: 0;
+    transition: transform .3s ease;
+  }
+  .sb-head {
+    padding: 18px 16px 14px;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sb-logo { display:flex; align-items:center; gap:9px; }
+  #sb-close { display:none; background:none; border:none; cursor:pointer; font-size:22px; color:var(--gray-500); line-height:1; }
+  .new-chat-btn {
+    margin:12px; padding:10px 14px;
+    background:var(--black); color:#fff;
+    border:none; border-radius:var(--radius-sm);
+    font:600 13.5px var(--font-body); cursor:pointer;
+    display:flex; align-items:center; gap:8px; width:calc(100% - 24px);
+    transition:background .2s,transform .15s;
+  }
+  .new-chat-btn:hover { background:#2a2a2a; transform:translateY(-1px); }
+  .new-chat-btn:active { transform:translateY(0); }
+
+  .sb-scroll { flex:1; overflow-y:auto; padding:0 8px 12px; }
+  .sb-section-label {
+    font-size:10.5px; font-weight:600; color:var(--gray-400);
+    text-transform:uppercase; letter-spacing:.09em;
+    padding:10px 8px 5px; display:block;
+  }
+  .chat-item {
+    padding:8px 10px; border-radius:var(--radius-sm); margin-bottom:2px;
+    cursor:pointer; transition:background .15s;
+  }
+  .chat-item:hover { background:#eee; }
+  .chat-item.active { background:#e8e8e8; }
+  .chat-item-title { font-size:12.5px; color:#222; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .chat-item-date  { font-size:11px; color:var(--gray-400); margin-top:1px; }
+
+  .sb-tool-toggle {
+    display:flex; align-items:center; justify-content:space-between;
+    width:100%; background:none; border:none; cursor:pointer;
+    padding:10px 8px 5px; font-family:var(--font-body);
+    font-size:10.5px; font-weight:600; color:var(--gray-400);
+    text-transform:uppercase; letter-spacing:.09em;
+  }
+  .sb-tool-toggle span.arrow { font-size:9px; transition:transform .2s; }
+  .sb-tool-toggle.open span.arrow { transform:rotate(90deg); }
+  .tool-menu-item {
+    padding:7px 10px; border-radius:var(--radius-sm); margin-bottom:1px;
+    cursor:pointer; display:flex; align-items:center; gap:8px;
+    transition:background .15s; font-size:12.5px; color:#333;
+  }
+  .tool-menu-item:hover { background:#eee; }
+
+  .sb-bottom {
+    border-top:1px solid var(--gray-200); padding:10px 12px;
+  }
+  .settings-row {
+    display:flex; align-items:center; gap:10px;
+    padding:9px 10px; border-radius:var(--radius-sm); cursor:pointer;
+    transition:background .15s; font-size:13px; color:var(--gray-700);
+  }
+  .settings-row:hover { background:var(--gray-100); }
+  .upgrade-box {
+    margin-top:10px; padding:10px 12px;
+    background:var(--gray-100); border-radius:var(--radius-sm);
+  }
+  .upgrade-box p:first-child { font-size:11.5px; color:var(--gray-500); font-weight:500; }
+  .upgrade-box p:last-child  { font-size:10.5px; color:var(--gray-400); margin-top:2px; }
+
+  /* ── Overlay ── */
+  #overlay {
+    display:none; position:fixed; inset:0; z-index:40;
+    background:rgba(0,0,0,.45); animation:fadeIn .2s ease;
+  }
+
+  /* ── Main ── */
+  #main {
+    flex:1; display:flex; flex-direction:column; overflow:hidden;
+  }
+  .top-bar {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:11px 18px; border-bottom:1px solid #f0f0f0;
+    background:#fff; flex-shrink:0;
+  }
+  .top-bar-left { display:flex; align-items:center; gap:12px; }
+  #menu-btn {
+    display:none; background:none; border:none; cursor:pointer;
+    font-size:20px; color:var(--gray-600); padding:2px 4px;
+  }
+  .top-logo { display:flex; align-items:center; gap:8px; }
+  .top-logo-mark { width:26px; height:26px; background:var(--black); border-radius:6px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; }
+  .top-logo-text { font-family:var(--font-display); font-size:17px; }
+  .top-bar-right { display:flex; align-items:center; gap:10px; }
+  .home-btn {
+    background:none; border:1px solid var(--gray-200); border-radius:var(--radius-sm);
+    padding:6px 12px; font-size:12px; color:var(--gray-600); cursor:pointer;
+    font-family:var(--font-body); transition:all .15s;
+  }
+  .home-btn:hover { background:var(--gray-100); }
+  .user-avatar {
+    width:32px; height:32px; background:var(--gray-100); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:700; color:var(--gray-700); cursor:pointer;
+  }
+
+  /* ── Tool Bar ── */
+  .tool-bar {
+    padding:10px 18px 8px;
+    border-bottom:1px solid #f5f5f5;
+    background:#fff; flex-shrink:0;
+  }
+  .tool-scroll {
+    display:flex; gap:7px; overflow-x:auto;
+    scrollbar-width:none; -ms-overflow-style:none; padding-bottom:2px;
+  }
+  .tool-scroll::-webkit-scrollbar { display:none; }
+  .tool-pill {
+    padding:6px 13px; border-radius:var(--radius-full);
+    border:1.5px solid var(--gray-200);
+    background:#fff; color:var(--gray-600);
+    font:400 12px var(--font-body);
+    cursor:pointer; display:flex; align-items:center; gap:5px;
+    white-space:nowrap; flex-shrink:0;
+    transition:all .18s;
+  }
+  .tool-pill:hover { border-color:#aaa; }
+  .tool-pill.active {
+    background:var(--black); color:#fff; border-color:var(--black);
+    font-weight:600;
+  }
+
+  /* ── Messages ── */
+  #messages {
+    flex:1; overflow-y:auto; padding:20px 16px 8px;
+    display:flex; flex-direction:column;
+  }
+
+  /* ── Welcome ── */
+  #welcome {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    padding:32px 20px; text-align:center;
+  }
+  .welcome-icon {
+    width:54px; height:54px; background:var(--black); border-radius:14px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; color:#fff; margin-bottom:18px;
+  }
+  .welcome-title { font-family:var(--font-display); font-size:clamp(20px,5vw,28px); color:var(--black); margin-bottom:8px; letter-spacing:-.015em; }
+  .welcome-sub   { font-size:14px; color:var(--gray-500); max-width:340px; line-height:1.65; margin-bottom:28px; }
+  .suggestions   { display:flex; flex-wrap:wrap; gap:9px; justify-content:center; max-width:500px; }
+  .suggestion-btn {
+    padding:9px 14px; background:#fff; border:1.5px solid var(--gray-200);
+    border-radius:var(--radius-sm); font-size:13px; color:#333;
+    cursor:pointer; font-family:var(--font-body); transition:all .18s; text-align:left;
+    line-height:1.4;
+  }
+  .suggestion-btn:hover { border-color:#999; background:var(--gray-50); }
+
+  /* ── Message Bubble ── */
+  .msg-wrap {
+    display:flex; align-items:flex-start; gap:10px;
+    margin-bottom:20px; animation:fadeUp .35s ease both;
+  }
+  .msg-wrap.user { flex-direction:row-reverse; }
+  .msg-avatar {
+    width:30px; height:30px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700;
+  }
+  .msg-avatar.ai   { background:var(--black); color:#fff; font-size:13px; }
+  .msg-avatar.user { background:var(--gray-200); color:var(--gray-700); }
+  .msg-body { max-width:74%; min-width:60px; }
+  .bubble {
+    padding:11px 15px; font-size:14px; line-height:1.65;
+    white-space:pre-wrap; word-break:break-word;
+  }
+  .bubble.ai   { background:var(--gray-100); color:var(--black); border-radius:0 13px 13px 13px; }
+  .bubble.user { background:var(--black); color:#fff; border-radius:13px 0 13px 13px; }
+  .msg-meta {
+    display:flex; align-items:center; gap:7px;
+    margin-top:4px; padding:0 2px;
+  }
+  .msg-time { font-size:10.5px; color:var(--gray-400); }
+  .copy-btn {
+    padding:2px 8px; background:var(--gray-100);
+    border:1px solid var(--gray-200); border-radius:5px;
+    font-size:10.5px; color:var(--gray-500); cursor:pointer;
+    font-family:var(--font-body); opacity:0;
+    transition:opacity .18s, background .15s;
+  }
+  .msg-wrap:hover .copy-btn { opacity:1; }
+  .copy-btn.copied { background:var(--black); color:#fff; border-color:var(--black); opacity:1; }
+
+  /* ── Typing ── */
+  .typing-wrap {
+    display:flex; align-items:flex-start; gap:10px; margin-bottom:20px;
+    animation:fadeUp .3s ease both;
+  }
+  .typing-bubble {
+    background:var(--gray-100); border-radius:0 13px 13px 13px;
+    padding:14px 18px; display:flex; gap:5px; align-items:center;
+  }
+  .dot { width:7px; height:7px; border-radius:50%; background:var(--gray-500); animation:dot 1.2s infinite ease-in-out; }
+  .dot:nth-child(2) { animation-delay:.2s; }
+  .dot:nth-child(3) { animation-delay:.4s; }
+
+  /* ── Input ── */
+  #input-section { padding:0 14px 14px; flex-shrink:0; }
+  .link-bar {
+    display:none; align-items:center; gap:8px;
+    padding:8px 12px; background:var(--gray-50);
+    border:1px solid var(--gray-200); border-radius:var(--radius-sm); margin-bottom:8px;
+  }
+  .link-bar.open { display:flex; animation:fadeIn .2s ease; }
+  #link-input {
+    flex:1; border:none; background:transparent; font:13.5px var(--font-body);
+    color:var(--black); outline:none;
+  }
+  .link-close { background:none; border:none; cursor:pointer; font-size:18px; color:var(--gray-400); line-height:1; }
+  .input-box {
+    background:#fff; border:1.5px solid var(--gray-200); border-radius:var(--radius-lg);
+    padding:11px 13px; transition:border-color .2s, box-shadow .2s;
+  }
+  .input-box:focus-within {
+    border-color:var(--black);
+    box-shadow:0 0 0 3px rgba(0,0,0,.06);
+  }
+  #chat-input {
+    width:100%; border:none; background:transparent; outline:none;
+    font:14.5px/1.55 var(--font-body); color:var(--black);
+    min-height:22px; max-height:130px; resize:none;
+    display:block;
+  }
+  #chat-input::placeholder { color:var(--gray-400); }
+  .input-row {
+    display:flex; align-items:center; justify-content:space-between; margin-top:9px;
+  }
+  .input-actions { display:flex; gap:2px; }
+  .input-icon-btn {
+    width:32px; height:32px; background:transparent; border:none;
+    border-radius:var(--radius-sm); cursor:pointer; font-size:16px;
+    display:flex; align-items:center; justify-content:center;
+    transition:background .15s;
+  }
+  .input-icon-btn:hover { background:var(--gray-100); }
+  .send-btn {
+    width:36px; height:36px; background:var(--gray-300); color:#fff;
+    border:none; border-radius:var(--radius-sm); cursor:not-allowed;
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px; transition:background .2s,transform .15s;
+    flex-shrink:0;
+  }
+  .send-btn.ready { background:var(--black); cursor:pointer; }
+  .send-btn.ready:hover { transform:scale(1.06); }
+  .send-btn.ready:active { transform:scale(.97); }
+  .spinner {
+    width:14px; height:14px; border:2px solid rgba(255,255,255,.4);
+    border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite;
+  }
+  .input-hint { text-align:center; font-size:10.5px; color:var(--gray-300); margin-top:7px; }
+
+  /* ── Mobile ── */
+  @media (max-width:768px) {
+    #menu-btn { display:block; }
+    #sidebar {
+      position:fixed; left:0; top:0; bottom:0; z-index:50;
+      transform:translateX(-100%);
+      box-shadow:4px 0 24px rgba(0,0,0,.12);
+    }
+    #sidebar.open { transform:translateX(0); animation:slideL .3s ease both; }
+    #overlay.open { display:block; }
+    #sb-close { display:block; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     LANDING PAGE
+══════════════════════════════════════════ -->
+<div id="page-landing" class="page active">
+  <!-- Nav -->
+  <nav class="land-nav">
+    <div class="land-logo">
+      <div class="logo-mark">✦</div>
+      <span class="logo-text">Helper AI</span>
+    </div>
+    <button class="btn-primary" onclick="openChat()">Get Started</button>
+  </nav>
+
+  <!-- Hero -->
+  <section class="land-hero">
+    <div class="hero-badge">
+      <span class="badge-pill">NEW</span> AI-powered tools for every task
+    </div>
+    <h1 class="hero-title">Your personal<br><em>AI assistant</em></h1>
+    <p class="hero-sub">Helper AI is your intelligent companion for learning, creativity, and productivity — powered by cutting-edge AI.</p>
+    <div class="hero-btns">
+      <button class="btn-black" onclick="openChat()">Start Chatting →</button>
+      <button class="btn-outline" onclick="document.getElementById('features-section').scrollIntoView({behavior:'smooth'})">Explore Tools</button>
+    </div>
+    <!-- Preview -->
+    <div class="hero-preview">
+      <div class="preview-bar">
+        <div class="preview-dot" style="background:#ff6b6b"></div>
+        <div class="preview-dot" style="background:#ffd93d"></div>
+        <div class="preview-dot" style="background:#6bcb77"></div>
+        <span class="preview-label">Helper AI — Study Mode</span>
+      </div>
+      <div class="preview-body">
+        <div class="preview-msg right">
+          <div class="preview-bubble">Explain machine learning in simple terms</div>
+        </div>
+        <div class="preview-msg">
+          <div class="preview-bubble">Machine learning is teaching computers to learn from examples — just like how you learn from experience, without being programmed for every single task. 🤖</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="land-features" id="features-section">
+    <div class="section-head">
+      <h2 class="section-title">Built for every task</h2>
+      <p class="section-sub">8 specialized AI modes crafted for different needs.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon">📖</div>
+        <div class="feat-title">Study AI</div>
+        <div class="feat-desc">Breaks down complex topics with examples and key takeaways tailored for deep learning.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">✏️</div>
+        <div class="feat-title">Prompt Improver</div>
+        <div class="feat-desc">Transforms rough ideas into polished, effective AI prompts that get better results.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🖼️</div>
+        <div class="feat-title">Image Generator</div>
+        <div class="feat-desc">Describe your vision and get detailed prompts ready for DALL-E or Midjourney.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🗺️</div>
+        <div class="feat-title">Mind Map</div>
+        <div class="feat-desc">Visualize any topic as a structured, hierarchical mind map in seconds.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tools strip -->
+  <section class="land-tools">
+    <p class="tools-label">8 AI tools included</p>
+    <div class="tools-chips">
+      <div class="chip">✦ General Assistant</div>
+      <div class="chip">📖 Study AI</div>
+      <div class="chip">✏️ Prompt Improver</div>
+      <div class="chip">🗺️ Mind Map</div>
+      <div class="chip">🖼️ Image Generator</div>
+      <div class="chip">💬 Caption Generator</div>
+      <div class="chip">📐 Homework Helper</div>
+      <div class="chip">💡 Idea Generator</div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="land-cta">
+    <h2 class="cta-title">Start creating with AI today</h2>
+    <p class="cta-sub">No sign up required. Start chatting instantly.</p>
+    <button class="btn-white" onclick="openChat()">Open Helper AI →</button>
+  </section>
+
+  <!-- Footer -->
+  <footer class="land-footer">
+    <div class="footer-logo">
+      <div class="footer-logo-mark">✦</div>
+      <span class="footer-logo-text">Helper AI</span>
+    </div>
+    <p class="footer-by">Built by <span>THE DESIGNER</span></p>
+    <p class="footer-copy">© 2025 Helper AI. All rights reserved.</p>
+  </footer>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     CHAT APP
+══════════════════════════════════════════ -->
+<div id="page-chat" class="page">
+
+  <!-- Sidebar overlay -->
+  <div id="overlay" onclick="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <div class="sb-head">
+      <div class="sb-logo">
+        <div class="logo-mark" style="width:28px;height:28px;font-size:13px;">✦</div>
+        <span class="logo-text" style="font-size:17px;">Helper AI</span>
+      </div>
+      <button id="sb-close" onclick="closeSidebar()">×</button>
+    </div>
+
+    <button class="new-chat-btn" onclick="newChat()">
+      <span style="font-size:18px;line-height:1;">+</span> New Chat
+    </button>
+
+    <div class="sb-scroll">
+      <span class="sb-section-label">Recent Chats</span>
+      <div id="chat-history"></div>
+
+      <span class="sb-section-label">Saved</span>
+      <div class="chat-item"><div class="chat-item-title">🔖 Mind Map: React Arch</div></div>
+      <div class="chat-item"><div class="chat-item-title">🔖 Study Notes: Biology</div></div>
+
+      <button class="sb-tool-toggle" id="tool-toggle" onclick="toggleToolMenu()">
+        AI Tools <span class="arrow">▶</span>
+      </button>
+      <div id="tool-menu" style="display:none;">
+        <div class="tool-menu-item">✦ General Assistant</div>
+        <div class="tool-menu-item">📖 Study AI</div>
+        <div class="tool-menu-item">✏️ Prompt Improver</div>
+        <div class="tool-menu-item">🗺️ Mind Map</div>
+        <div class="tool-menu-item">🖼️ Image Generator</div>
+        <div class="tool-menu-item">💬 Caption Generator</div>
+        <div class="tool-menu-item">📐 Homework Helper</div>
+        <div class="tool-menu-item">💡 Idea Generator</div>
+      </div>
+    </div>
+
+    <div class="sb-bottom">
+      <div class="settings-row"><span>⚙️</span> Settings</div>
+      <div class="upgrade-box">
+        <p>Helper AI Free</p>
+        <p>Upgrade for unlimited chats</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div id="main">
+    <!-- Top bar -->
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button id="menu-btn" onclick="openSidebar()">☰</button>
+        <div class="top-logo">
+          <div class="top-logo-mark">✦</div>
+          <span class="top-logo-text">Helper AI</span>
+        </div>
+      </div>
+      <div class="top-bar-right">
+        <button class="home-btn" onclick="showLanding()">Home</button>
+        <div class="user-avatar">U</div>
+      </div>
+    </div>
+
+    <!-- Tool selector -->
+    <div class="tool-bar">
+      <div class="tool-scroll" id="tool-pills"></div>
+    </div>
+
+    <!-- Messages / Welcome -->
+    <div id="messages">
+      <div id="welcome">
+        <div class="welcome-icon">✦</div>
+        <h2 class="welcome-title" id="welcome-title">Helper AI</h2>
+        <p class="welcome-sub" id="welcome-sub">Ask me anything — I'm here to help with learning, creativity, and productivity.</p>
+        <div class="suggestions" id="suggestions"></div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div id="input-section">
+      <div class="link-bar" id="link-bar">
+        <span>🔗</span>
+        <input id="link-input" placeholder="Paste a URL..." />
+        <button class="link-close" onclick="toggleLink()">×</button>
+      </div>
+      <div class="input-box">
+        <textarea id="chat-input" rows="1" placeholder="Message Helper AI..."></textarea>
+        <div class="input-row">
+          <div class="input-actions">
+            <label class="input-icon-btn" title="Upload file">
+              📎<input type="file" style="display:none"/>
+            </label>
+            <label class="input-icon-btn" title="Upload image">
+              🖼️<input type="file" accept="image/*" style="display:none"/>
+            </label>
+            <button class="input-icon-btn" onclick="toggleLink()" title="Add link">🔗</button>
+          </div>
+          <button class="send-btn" id="send-btn" onclick="sendMessage()">↑</button>
+        </div>
+      </div>
+      <p class="input-hint">Helper AI can make mistakes. Verify important information.</p>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+const TOOLS = [
+  { id:'general',  label:'General Assistant', icon:'✦'  },
+  { id:'study',    label:'Study AI',           icon:'📖' },
+  { id:'prompt',   label:'Prompt Improver',    icon:'✏️' },
+  { id:'mindmap',  label:'Mind Map',           icon:'🗺️' },
+  { id:'image',    label:'Image Generator',    icon:'🖼️' },
+  { id:'caption',  label:'Caption Generator',  icon:'💬' },
+  { id:'homework', label:'Homework Helper',    icon:'📐' },
+  { id:'ideas',    label:'Idea Generator',     icon:'💡' },
+];
+
+const SYSTEM_PROMPTS = {
+  general:  'You are Helper AI, a friendly and knowledgeable general assistant. Be clear, concise, and helpful.',
+  study:    'You are Helper AI in Study Mode. Break down complex topics clearly with examples, summaries, and key takeaways. Use structured formatting.',
+  prompt:   'You are Helper AI\'s Prompt Improver. Take the user\'s prompt and rewrite it to be clearer, more specific, and more effective for AI models. Explain the improvements made.',
+  mindmap:  'You are Helper AI\'s Mind Map Generator. Respond with a clearly structured text mind map using indentation, bullet points, and hierarchy. Central topic → main branches → sub-branches.',
+  image:    'You are Helper AI\'s Image Generation assistant. Since you can\'t generate images, describe in vivid detail what the image would look like, and provide a ready-to-use prompt for DALL-E or Midjourney.',
+  caption:  'You are Helper AI\'s Caption Generator. Create engaging, creative captions for social media. Offer multiple tone variants (professional, casual, witty). Include relevant hashtag suggestions.',
+  homework: 'You are Helper AI\'s Homework Helper. Explain concepts step-by-step, show your working clearly, and help the student understand — not just get the answer.',
+  ideas:    'You are Helper AI\'s Idea Generator. Generate creative, diverse, and actionable ideas. Be expansive and think outside the box. Present ideas in an inspiring and energetic tone.',
+};
+
+const WELCOME = {
+  general:  { title:'Helper AI',           sub:'Ask me anything — I\'m here to help with learning, creativity, and productivity.' },
+  study:    { title:'📖 Study AI',          sub:'Let\'s study together. I\'ll break down any topic clearly with examples and summaries.' },
+  prompt:   { title:'✏️ Prompt Improver',  sub:'Share your prompt and I\'ll make it sharper, clearer, and more effective.' },
+  mindmap:  { title:'🗺️ Mind Map',          sub:'Give me a topic and I\'ll map it out into a structured hierarchy.' },
+  image:    { title:'🖼️ Image Generator',  sub:'Describe your vision and I\'ll craft the perfect image generation prompt.' },
+  caption:  { title:'💬 Caption Generator',sub:'Share your post context and I\'ll write captions that stand out.' },
+  homework: { title:'📐 Homework Helper',  sub:'Let\'s work through your assignment step by step.' },
+  ideas:    { title:'💡 Idea Generator',   sub:'Tell me what you\'re building and I\'ll spark some great ideas.' },
+};
+
+const SUGGESTIONS = {
+  general:  ['What can you help me with?','Explain quantum computing simply','Write a professional email'],
+  study:    ['Explain the theory of relativity','Summarize the French Revolution','How does DNA replication work?'],
+  prompt:   ['Improve this: "write me a story"','Make a better image prompt','Refine my ChatGPT prompt'],
+  mindmap:  ['Mind map: Artificial Intelligence','Mind map: How to start a business','Mind map: Climate Change'],
+  image:    ['A futuristic city at sunset','A cozy library with warm lighting','An abstract portrait'],
+  caption:  ['Caption for a product launch','Instagram caption for travel photo','LinkedIn post about achievement'],
+  homework: ['Solve: 2x² + 5x - 3 = 0','Explain photosynthesis step by step','Help with essay structure'],
+  ideas:    ['App ideas for students','Creative side hustle ideas','Startup ideas in AI space'],
+};
+
+let activeTool   = 'general';
+let messages     = [];   // { role, content, time }
+let isLoading    = false;
+let chatHistory  = [
+  { id:1, title:'How does photosynthesis work?',   date:'Today'     },
+  { id:2, title:'Improve my LinkedIn bio prompt',  date:'Today'     },
+  { id:3, title:'Ideas for a mobile app startup',  date:'Yesterday' },
+  { id:4, title:'Mind map: Machine Learning',      date:'Yesterday' },
+];
+let activeChatId = null;
+let linkOpen     = false;
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  buildToolPills();
+  buildChatHistory();
+  setupTextarea();
+});
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+function showLanding() {
+  document.getElementById('page-landing').classList.add('active');
+  document.getElementById('page-chat').classList.remove('active');
+}
+function openChat() {
+  document.getElementById('page-landing').classList.remove('active');
+  document.getElementById('page-chat').classList.add('active');
+  if (!activeChatId) newChat();
+}
+
+// ══════════════════════════════════════════
+//  SIDEBAR
+// ══════════════════════════════════════════
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+function toggleToolMenu() {
+  const menu = document.getElementById('tool-menu');
+  const btn  = document.getElementById('tool-toggle');
+  const open = menu.style.display === 'none';
+  menu.style.display = open ? 'block' : 'none';
+  btn.classList.toggle('open', open);
+}
+
+// ══════════════════════════════════════════
+//  CHAT HISTORY
+// ══════════════════════════════════════════
+function buildChatHistory() {
+  const el = document.getElementById('chat-history');
+  el.innerHTML = chatHistory.map(h => `
+    <div class="chat-item ${h.id === activeChatId ? 'active' : ''}"
+         onclick="selectChat(${h.id})" id="chat-item-${h.id}">
+      <div class="chat-item-title">${h.title}</div>
+      <div class="chat-item-date">${h.date}</div>
+    </div>
+  `).join('');
+}
+function selectChat(id) {
+  activeChatId = id;
+  messages = [];
+  buildChatHistory();
+  resetMessages();
+  closeSidebar();
+}
+function newChat() {
+  const id = Date.now();
+  chatHistory.unshift({ id, title: 'New Conversation', date: 'Just now' });
+  activeChatId = id;
+  messages = [];
+  buildChatHistory();
+  resetMessages();
+  closeSidebar();
+}
+
+// ══════════════════════════════════════════
+//  TOOL PILLS
+// ══════════════════════════════════════════
+function buildToolPills() {
+  const container = document.getElementById('tool-pills');
+  container.innerHTML = TOOLS.map(t => `
+    <button class="tool-pill ${t.id === activeTool ? 'active' : ''}"
+            id="pill-${t.id}" onclick="selectTool('${t.id}')">
+      <span>${t.icon}</span>${t.label}
+    </button>
+  `).join('');
+}
+function selectTool(id) {
+  activeTool = id;
+  TOOLS.forEach(t => {
+    document.getElementById('pill-' + t.id).classList.toggle('active', t.id === id);
+  });
+  if (messages.length === 0) renderWelcome();
+}
+
+// ══════════════════════════════════════════
+//  WELCOME SCREEN
+// ══════════════════════════════════════════
+function renderWelcome() {
+  const w = WELCOME[activeTool] || WELCOME.general;
+  document.getElementById('welcome-title').textContent = w.title;
+  document.getElementById('welcome-sub').textContent   = w.sub;
+
+  const suggs = SUGGESTIONS[activeTool] || SUGGESTIONS.general;
+  document.getElementById('suggestions').innerHTML = suggs.map(s => `
+    <button class="suggestion-btn" onclick="useSuggestion(this)">${s}</button>
+  `).join('');
+
+  const el = document.getElementById('welcome');
+  el.style.display = 'flex';
+}
+function resetMessages() {
+  const el = document.getElementById('messages');
+  el.innerHTML = `
+    <div id="welcome" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;text-align:center;">
+      <div class="welcome-icon">✦</div>
+      <h2 class="welcome-title" id="welcome-title"></h2>
+      <p  class="welcome-sub"   id="welcome-sub"></p>
+      <div class="suggestions"  id="suggestions"></div>
+    </div>
+  `;
+  renderWelcome();
+}
+function useSuggestion(btn) {
+  document.getElementById('chat-input').value = btn.textContent;
+  autoResize(document.getElementById('chat-input'));
+  updateSendBtn();
+  sendMessage();
+}
+
+// ══════════════════════════════════════════
+//  LINK INPUT
+// ══════════════════════════════════════════
+function toggleLink() {
+  linkOpen = !linkOpen;
+  document.getElementById('link-bar').classList.toggle('open', linkOpen);
+  if (linkOpen) document.getElementById('link-input').focus();
+}
+
+// ══════════════════════════════════════════
+//  TEXTAREA
+// ══════════════════════════════════════════
+function setupTextarea() {
+  const ta = document.getElementById('chat-input');
+  ta.addEventListener('input', () => { autoResize(ta); updateSendBtn(); });
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+}
+function autoResize(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 130) + 'px';
+}
+function updateSendBtn() {
+  const btn = document.getElementById('send-btn');
+  const val = document.getElementById('chat-input').value.trim();
+  btn.classList.toggle('ready', !!val && !isLoading);
+}
+
+// ══════════════════════════════════════════
+//  SEND MESSAGE
+// ══════════════════════════════════════════
+async function sendMessage() {
+  const ta     = document.getElementById('chat-input');
+  const link   = document.getElementById('link-input').value.trim();
+  let text     = ta.value.trim();
+  if (link) text += '\n🔗 ' + link;
+  if (!text || isLoading) return;
+
+  // Hide welcome
+  const welcome = document.getElementById('welcome');
+  if (welcome) welcome.style.display = 'none';
+
+  // Update history title
+  const hist = chatHistory.find(h => h.id === activeChatId);
+  if (hist && hist.title === 'New Conversation') hist.title = text.slice(0, 40);
+  buildChatHistory();
+
+  // Add user message
+  const userMsg = { role:'user', content:text, time:now() };
+  messages.push(userMsg);
+  appendBubble(userMsg);
+
+  // Clear input
+  ta.value = '';
+  autoResize(ta);
+  if (link) { document.getElementById('link-input').value = ''; toggleLink(); }
+  updateSendBtn();
+  isLoading = true;
+  updateSendBtn();
+
+  // Typing indicator
+  const typingEl = appendTyping();
+  scrollBottom();
+
+  try {
+    const reply = await callAPI(messages, activeTool);
+    typingEl.remove();
+    const aiMsg = { role:'assistant', content:reply, time:now() };
+    messages.push(aiMsg);
+    appendBubble(aiMsg);
+  } catch(err) {
+    typingEl.remove();
+    const errMsg = { role:'assistant', content:'Sorry, I encountered an error. Please check your connection and try again.', time:now() };
+    messages.push(errMsg);
+    appendBubble(errMsg);
+  }
+
+  isLoading = false;
+  updateSendBtn();
+  scrollBottom();
+}
+
+// ══════════════════════════════════════════
+//  RENDER BUBBLES
+// ══════════════════════════════════════════
+function appendBubble(msg) {
+  const isUser = msg.role === 'user';
+  const id     = 'msg-' + Date.now() + Math.random().toString(36).slice(2,6);
+  const wrap   = document.createElement('div');
+  wrap.className = 'msg-wrap ' + (isUser ? 'user' : '');
+  wrap.innerHTML = `
+    <div class="msg-avatar ${isUser ? 'user' : 'ai'}">${isUser ? 'U' : '✦'}</div>
+    <div class="msg-body">
+      <div class="bubble ${isUser ? 'user' : 'ai'}">${escHtml(msg.content)}</div>
+      <div class="msg-meta" style="justify-content:${isUser ? 'flex-end' : 'flex-start'}">
+        <span class="msg-time">${msg.time}</span>
+        ${!isUser ? `<button class="copy-btn" id="${id}" onclick="copyMsg('${id}','${escAttr(msg.content)}')">Copy</button>` : ''}
+      </div>
+    </div>
+  `;
+  document.getElementById('messages').appendChild(wrap);
+}
+function appendTyping() {
+  const el = document.createElement('div');
+  el.className = 'typing-wrap';
+  el.innerHTML = `
+    <div class="msg-avatar ai">✦</div>
+    <div class="typing-bubble"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  `;
+  document.getElementById('messages').appendChild(el);
+  return el;
+}
+function scrollBottom() {
+  const el = document.getElementById('messages');
+  setTimeout(() => el.scrollTop = el.scrollHeight, 50);
+}
+
+// ══════════════════════════════════════════
+//  COPY
+// ══════════════════════════════════════════
+function copyMsg(id, text) {
+  const decoded = text.replace(/&#39;/g,"'").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">");
+  navigator.clipboard.writeText(decoded).catch(()=>{});
+  const btn = document.getElementById(id);
+  if (btn) {
+    btn.textContent = '✓ Copied'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  }
+}
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+function now() {
+  return new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+}
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+function escAttr(s) {
+  return s.replace(/&/g,'&amp;').replace(/'/g,'&#39;').replace(/"/g,'&quot;').replace(/\n/g,' ');
+}
+
+// ══════════════════════════════════════════
+//  ANTHROPIC API
+// ══════════════════════════════════════════
+async function callAPI(msgs, tool) {
+  const system   = SYSTEM_PROMPTS[tool] || SYSTEM_PROMPTS.general;
+  const apiMsgs  = msgs.map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.content }));
+
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json','x-api-key': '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','anthropic-version': '2023-06-01','anthropic-dangerous-direct-browser-access': 'true'},
+    body: JSON.stringify({
+      model:      'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system,
+      messages:   apiMsgs,
+    }),
+  });
+
+  if (!res.ok) throw new Error('API ' + res.status);
+  const data = await res.json();
+  return (data.content || []).map(b => b.text || '').join('') || 'No response received.';
+}
+</script>
+</body>
+</html>
